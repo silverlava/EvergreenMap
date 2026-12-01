@@ -4,6 +4,8 @@ function newGame() {
         G: [],
         C: [],
         I: [],
+        crystals: 0,
+        deaths: 0
     }
 
     return state
@@ -38,7 +40,7 @@ function parseInput(text) {
 
 
     input = input.toLowerCase();
-    if (input === "") {input = "-"}
+    if (input === "") {input = "-";}
 
     return {
         command: command,
@@ -78,6 +80,12 @@ function setBackgroundColor(L) {
     document.getElementById("output-log").style.color = mapTextColor[L];
     document.getElementById("text-input").style.borderColor = mapTextColor[L];
     document.getElementById("text-input").style.color = mapTextColor[L];
+    document.getElementById("status-container").style.color = mapTextColor[L];
+}
+
+function setCrystalsAndDeaths() {
+    document.getElementById("crystal-count").textContent = state.crystals;
+    document.getElementById("death-count").textContent = state.deaths;
 }
 
 
@@ -103,7 +111,7 @@ function mapFun(inputObject) {
             setBackgroundColor(state.L);
             return `Teleported to Location ${n}.`;
         }
-        else {return "That is not a valid location."}
+        else {return "That is not a valid location.";}
     }
 
     let rowObjects = findCommands(command, input);
@@ -118,18 +126,39 @@ function mapFun(inputObject) {
     if (rowObjects.length !== 0) {
         result = rowObjects[0];
 
+        let output = result.Output
+
         if (result.L !== 0) { //Possible Location change
             state.L = result.L;
             setBackgroundColor(state.L);
         }
         if (result.G > 0 && !(state.G.includes(result.G))) {state.G.push(result.G);} //Possible Global Condition added
         if (result.G < 0 && (state.G.includes(-result.G))) {state.G = state.G.filter(g => g !== -result.G);} //Possible Global Condition removed
-        if (result.C > 0 && !(state.C.includes(result.C))) {state.C.push(result.C);} //Possible Condition added
+        if (result.C > 0 && result.C < 50 && !(state.C.includes(result.C))) {state.C.push(result.C);} //Possible Condition added
         if (result.C < 0 && (state.C.includes(-result.C))) {state.C = state.C.filter(c => c !== -result.C);} //Possible Condition removed
         if (result.I > 0 && !(state.I.includes(result.I))) {state.I.push(result.I);} //Possible Item added
         if (result.I < 0 && (state.I.includes(-result.I))) {state.I = state.I.filter(i => i !== -result.I);} //Possible Item removed
 
-        return result.Output;
+        //Crystal Found
+        if (result.C == 98) {
+            state.crystals += 1;
+            setCrystalsAndDeaths();
+            output += "\n\n**+1 Crystal**"
+        }
+
+        //Death
+        if (result.C == 99) {
+            state.deaths += 1;
+            setCrystalsAndDeaths();
+            output += "\n\n**YOU HAVE DIED**\n\n...You open your eyes. You're back in your private room. There's an extremely bright light coming from your lockbox, and it feels as if that light is somehow entering you. Several seconds pass before the light fades. You open your lockbox with your key, the only item you have now, and see that one of your spare crystals is now dead and useless."
+
+            //Reset location and items
+            state.L = 1;
+            state.I = [1];
+            setBackgroundColor(state.L);
+        }
+
+        return output;
     }
 
     //No command found
@@ -180,6 +209,7 @@ resetForm.addEventListener("submit", function(event) {
     document.getElementById("text-input").focus() //Refocus on text box (so they don't have to click it to type)
 
     setBackgroundColor(state.L);
+    setCrystalsAndDeaths(); //Change the crystal and death counters back to 0
 
     document.getElementById("text-input").placeholder = "look"; //Add "look" placeholder
 
@@ -201,7 +231,7 @@ expansion0Form.addEventListener("submit", function(event){
     outputLog.append(pre);
     outputLog.scrollTop = outputLog.scrollHeight;
 
-    document.getElementById("text-input").focus() //Refocus on text box
+    document.getElementById("text-input").focus(); //Refocus on text box
 })
 
 //Expansion 1 Button
@@ -219,7 +249,7 @@ expansion1Form.addEventListener("submit", function(event){
     outputLog.append(pre);
     outputLog.scrollTop = outputLog.scrollHeight;
 
-    document.getElementById("text-input").focus() //Refocus on text box
+    document.getElementById("text-input").focus(); //Refocus on text box
 })
 
 //Expansion 2 Button
@@ -237,7 +267,7 @@ expansion2Form.addEventListener("submit", function(event){
     outputLog.append(pre);
     outputLog.scrollTop = outputLog.scrollHeight;
 
-    document.getElementById("text-input").focus() //Refocus on text box
+    document.getElementById("text-input").focus(); //Refocus on text box
 })
 
 //Expansion 3 Button
@@ -255,7 +285,7 @@ expansion3Form.addEventListener("submit", function(event){
     outputLog.append(pre);
     outputLog.scrollTop = outputLog.scrollHeight;
 
-    document.getElementById("text-input").focus() //Refocus on text box
+    document.getElementById("text-input").focus(); //Refocus on text box
 })
 
 
@@ -264,3 +294,4 @@ const saveData = localStorage.getItem("save");
 let state = saveData !== null ? JSON.parse(saveData) : newGame(); //Ternary operation, either converts the string to an object or gets a new game object
 
 setBackgroundColor(state.L);
+setCrystalsAndDeaths();
