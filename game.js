@@ -77,6 +77,8 @@ function formatOutput(output) {
 
 function setBackgroundColor(L) {
     document.body.style.backgroundColor = mapBackgroundColor[L];
+    if (L === 15 && state.C.includes(2)) {document.body.style.backgroundColor = "#a0ffa0";} //If at the fear tree and it has been disabled
+
     document.getElementById("output-log").style.color = mapTextColor[L];
     document.getElementById("text-input").style.borderColor = mapTextColor[L];
     document.getElementById("text-input").style.color = mapTextColor[L];
@@ -161,7 +163,23 @@ function mapFun(inputObject) {
         return output;
     }
 
-    //No command found
+    //NO COMMAND FOUND SECTION
+
+    //Fear Tree and Dark Strawberry
+    if (state.L === 15 && !state.C.includes(2)) { //At Lone Tree without the condition that disables it.
+        return "The only thing you can do is run away.";
+    }
+    else if (state.L === 61) { //At Dark Strawberry
+        if (!state.C.includes(24) && !state.C.includes(25) && !state.C.includes(26)) { //Not approached, eyes open, not destroyed
+            return "The only thing you can do is move closer.";
+        } else if (state.C.includes(24) && !state.C.includes(25) && !state.C.includes(26)) { //Approached, eyes open, not destroyed
+            return "The only thing you can do is take the strawberry.";
+        } else if (state.C.includes(25) && !state.C.includes(26) && command === "look") { //Eyes closed, not destroyed, used a look command
+            return "You can't look at anything with your eyes closed. You're afraid that if you open them, you'll end up eating the strawberry. However, you can now move back.";
+        }
+    }
+
+    //Default Responses
     if (command === "look") {return "You don't see it.";}
     else if (command === "move") {return "You can't go there.";}
     else if (command === "take") {return "You can't take that.";}
